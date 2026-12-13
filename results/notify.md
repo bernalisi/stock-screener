@@ -1,0 +1,71 @@
+Screening del 2026-12-13.
+
+**Nuovi in shortlist:**
+- METAM — Meta Platforms Inc. Depositary Shares re: OE yield 57.9%, qualità 4/5 — capex 3.7x ammortamenti
+- PLAB — Photronics Inc. Common Stock: OE yield 32.7%, qualità 4/5 — capex 2.4x ammortamenti
+- GOOGN — Alphabet Inc. Depositary Shares represen: OE yield 32.2%, qualità 4/5 — plusvalenze su partecipazioni 18% dell'utile; capex 4.3x ammortamenti
+- GOOGM — Alphabet Inc. Depositary Shares represen: OE yield 31.9%, qualità 4/5 — plusvalenze su partecipazioni 18% dell'utile; capex 4.3x ammortamenti
+- GPI — Group 1 Automotive Inc. Common Stock: OE yield 31.3%, qualità 4/5 — dati mancanti: da
+- UAL — United Airlines Holdings Inc. Common Sto: OE yield 26.2%, qualità 4/5 
+- YELP — Yelp Inc. Common Stock: OE yield 21.0%, qualità 4/5 — SBC 36% della cassa operativa
+- WSC — WillScot Holdings Corporation Class A Co: OE yield 20.4%, qualità 4/5 
+- CMCSA — Comcast Corporation Class A Common Stock: OE yield 18.8%, qualità 4/5 
+- LZB — La-Z-Boy Incorporated Common Stock: OE yield 17.3%, qualità 4/5 
+- TBB — AT&T Inc. 5.350% Global Notes due 2066: OE yield 16.0%, qualità 4/5 
+- THC — Tenet Healthcare Corporation Common Stoc: OE yield 13.2%, qualità 4/5 
+- T — AT&T Inc.: OE yield 13.2%, qualità 4/5 
+- SFM — Sprouts Farmers Market Inc. Common Stock: OE yield 12.0%, qualità 4/5 
+- CRUS — Cirrus Logic Inc. Common Stock: OE yield 11.7%, qualità 5/5 
+- DECK — Deckers Outdoor Corporation Common Stock: OE yield 11.6%, qualità 5/5 
+- GNTX — Gentex Corporation Common Stock: OE yield 11.5%, qualità 4/5 
+- CF — CF Industries Holdings Inc. Common Stock: OE yield 11.2%, qualità 4/5 
+- BLDR — Builders FirstSource Inc. Common Stock: OE yield 10.1%, qualità 4/5 
+- PARR — Par Pacific Holdings Inc.  Common Stock: OE yield 9.6%, qualità 4/5 
+- PYPL — PayPal Holdings Inc. Common Stock: OE yield 9.2%, qualità 4/5 
+- ADBE — Adobe Inc. Common Stock: OE yield 9.0%, qualità 5/5 
+- AMPH — Amphastar Pharmaceuticals Inc. Common St: OE yield 9.0%, qualità 5/5 
+- TOL — Toll Brothers Inc. Common Stock: OE yield 8.5%, qualità 4/5 — dati mancanti: revenue
+- SAM — Boston Beer Company Inc. (The) Common St: OE yield 8.4%, qualità 5/5 
+- EXPE — Expedia Group Inc. Common Stock: OE yield 8.2%, qualità 4/5 
+- WFRD — Weatherford International Corp Common St: OE yield 8.1%, qualità 4/5 — dati mancanti: revenue
+- LDOS — Leidos Holdings Inc. Common Stock: OE yield 8.1%, qualità 4/5 
+- TMUS — T-Mobile US Inc. Common Stock: OE yield 7.9%, qualità 4/5 
+- CARG — CarGurus Inc. Class A Common Stock : OE yield 7.7%, qualità 5/5 
+- CTSH — Cognizant Technology Solutions Corporati: OE yield 7.7%, qualità 4/5 
+- CCZ — Comcast Holdings ZONES: OE yield 7.6%, qualità 4/5 
+- PEGA — Pegasystems Inc. Common Stock: OE yield 7.5%, qualità 4/5 — plusvalenze su partecipazioni 5% dell'utile; SBC 31% della cassa operativa
+- TTD — The Trade Desk Inc. Class A Common Stock: OE yield 7.4%, qualità 4/5 — SBC 49% della cassa operativa
+- TPR — Tapestry Inc. Common Stock: OE yield 7.3%, qualità 5/5 
+- URBN — Urban Outfitters Inc. Common Stock: OE yield 7.3%, qualità 4/5 — capex 2.0x ammortamenti
+- DBX — Dropbox Inc. Class A Common Stock: OE yield 7.3%, qualità 4/5 — SBC 32% della cassa operativa
+- LOGI — Logitech International S.A. Ordinary Sha: OE yield 7.2%, qualità 5/5 
+- URI — United Rentals Inc. Common Stock: OE yield 7.1%, qualità 4/5 
+- MLI — Mueller Industries Inc. Common Stock: OE yield 6.6%, qualità 4/5 
+- HLIT — Harmonic Inc. Common Stock: OE yield 6.5%, qualità 4/5 — SBC 30% della cassa operativa
+- OSK — Oshkosh Corporation (Holding Company)Com: OE yield 6.5%, qualità 4/5 
+- ANF — Abercrombie & Fitch Company Common Stock: OE yield 6.3%, qualità 4/5 
+- EAT — Brinker International Inc. Common Stock: OE yield 6.3%, qualità 4/5 
+- UPS — United Parcel Service Inc. Common Stock: OE yield 6.2%, qualità 4/5 
+- COLM — Columbia Sportswear Company Common Stock: OE yield 6.1%, qualità 4/5 
+- YETI — YETI Holdings Inc. Common Stock: OE yield 6.1%, qualità 5/5 
+- QCOM — QUALCOMM Incorporated Common Stock: OE yield 6.0%, qualità 4/5 — plusvalenze su partecipazioni 7% dell'utile
+- ZM — Zoom Communications Inc. Class A Common : OE yield 6.0%, qualità 5/5 — plusvalenze su partecipazioni 51% dell'utile; SBC 38% della cassa operativa
+- AOS — A.O. Smith Corporation Common Stock: OE yield 5.9%, qualità 4/5 
+- IDT — IDT Corporation Class B Common Stock: OE yield 5.9%, qualità 4/5 
+- XPEL — XPEL Inc. Common Stock: OE yield 5.7%, qualità 4/5 
+- MUSA — Murphy USA Inc. Common Stock: OE yield 5.7%, qualità 4/5 — dati mancanti: revenue
+- YUMC — Yum China Holdings Inc. Common Stock: OE yield 5.6%, qualità 4/5 
+- BOOT — Boot Barn Holdings Inc. Common Stock: OE yield 5.6%, qualità 4/5 — capex 2.3x ammortamenti
+- INTU — Intuit Inc. Common Stock: OE yield 5.6%, qualità 4/5 — SBC 32% della cassa operativa
+- TREX — Trex Company Inc. Common Stock: OE yield 5.6%, qualità 4/5 — capex 3.6x ammortamenti
+- UTHR — United Therapeutics Corporation Common S: OE yield 5.6%, qualità 5/5 — capex 6.1x ammortamenti
+- OLED — Universal Display Corporation Common Sto: OE yield 5.5%, qualità 4/5 
+- BJ — BJ's Wholesale Club Holdings Inc. Common: OE yield 5.4%, qualità 4/5 — capex 2.4x ammortamenti
+- BBY — Best Buy Co. Inc. Common Stock: OE yield 5.3%, qualità 4/5 
+- RCL — Royal Caribbean Cruises Ltd. Common Stoc: OE yield 5.3%, qualità 4/5 — capex 3.0x ammortamenti
+- SNA — Snap-On Incorporated Common Stock: OE yield 5.2%, qualità 4/5 
+- LII — Lennox International Inc. Common Stock: OE yield 5.2%, qualità 4/5 
+- LQDT — Liquidity Services Inc. Common Stock: OE yield 5.0%, qualità 4/5 — SBC 22% della cassa operativa
+- PEP — PepsiCo Inc. Common Stock: OE yield 5.0%, qualità 5/5 
+
+Dettagli: results/shortlist.md
