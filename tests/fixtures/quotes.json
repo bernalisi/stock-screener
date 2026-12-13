@@ -1,0 +1,42 @@
+{
+ "GOOD": {
+  "name": "Good Co",
+  "price": 100,
+  "market_cap": 50000000000.0,
+  "country": "United States",
+  "sector": "Technology",
+  "industry": "Software"
+ },
+ "DEBT": {
+  "name": "Debt Co",
+  "price": 20,
+  "market_cap": 20000000000.0,
+  "country": "United States",
+  "sector": "Industrials",
+  "industry": "Machinery"
+ },
+ "BANK": {
+  "name": "Bank Co",
+  "price": 50,
+  "market_cap": 80000000000.0,
+  "country": "United States",
+  "sector": "Finance",
+  "industry": "Banks"
+ },
+ "TINY": {
+  "name": "Tiny Co",
+  "price": 2,
+  "market_cap": 300000000.0,
+  "country": "United States",
+  "sector": "Technology",
+  "industry": "Software"
+ },
+ "ACN": {
+  "name": "Accenture",
+  "price": 205,
+  "market_cap": 130000000000.0,
+  "country": "Ireland",
+  "sector": "Technology",
+  "industry": "IT"
+ }
+}

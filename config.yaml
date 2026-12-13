@@ -1,0 +1,33 @@
+# Configurazione dello screening — regole da valuation-rules.md (progetto Investments)
+
+universe:
+  min_market_cap_usd: 1_000_000_000   # sotto 1 miliardo: escluse
+  exclude_sectors:                     # owner earnings ed equity bond test non valgono per banche/assicurazioni
+    - Finance
+    - Real Estate
+  countries: ["United States"]         # fase 1: emittenti USA (bilanci US GAAP su SEC EDGAR)
+
+thresholds:
+  oe_yield_min: 0.05            # owner earnings / EV > 10-yr Treasury (~5%)
+  net_debt_to_oe_max: 1.0       # knockout: cassa netta o debito netto < 1x OE
+  interest_coverage_min: 10
+  gross_margin_min: 0.40
+  roic_min: 0.15
+  tax_rate: 0.21                # per ROIC e per l'aggiustamento interessi
+  investment_gains_flag: 0.05   # plusvalenze su partecipazioni > 5% dell'utile netto → segnalate
+  capex_to_da_flag: 2.0         # capex > 2x ammortamenti → segnalato (capex AI: davvero "crescita"?)
+
+shortlist:
+  # Entra in shortlist chi passa i due knockout (OE yield, solidità finanziaria)
+  # e almeno questo numero dei 5 check di qualità/capital allocation.
+  min_quality_checks: 4
+
+# Alert di prezzo sulla watchlist (zone d'acquisto dal progetto Investments).
+# Ticker come su NYSE/Nasdaq; i prezzi sono in USD.
+watchlist:
+  - {ticker: ASML, buy_below: 890, note: "Buy zone ~$770–890 (25 nov 2026)"}
+  - {ticker: ACN, buy_below: 210, note: "Accenture (6 dic 2026)"}
+  - {ticker: IT, buy_below: 160, note: "Gartner — debito, rischio AI"}
+  - {ticker: CTSH, buy_below: 53, note: "Cognizant"}
+  - {ticker: INFY, buy_below: 8.8, note: "Infosys ADR (rebuild SEC)"}
+  - {ticker: BRK-B, buy_below: 475, note: "Berkshire — buy zone ~$430–475; segnale: ripresa buyback"}

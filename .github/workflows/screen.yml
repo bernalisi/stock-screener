@@ -1,0 +1,54 @@
+name: Screening notturno
+
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"   # lun–ven 22:17 UTC (23:17 a Firenze d'inverno), dopo la chiusura USA
+  workflow_dispatch: {}       # lancio manuale dalla tab Actions
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: screening
+  cancel-in-progress: false
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Screening
+        env:
+          # Impostala in Settings → Secrets and variables → Actions → Variables (la SEC chiede nome + email)
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'stock-screener github.com/bernalisi/stock-screener' }}
+        run: python -m screener.run
+
+      - name: Salva i risultati
+        run: |
+          git config user.name "stock-screener-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/
+          git diff --cached --quiet || git commit -m "Screening $(date -u +%F)"
+          git push
+
+      - name: Notifica (issue) se ci sono novità
+        if: hashFiles('results/notify.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Screening $(date -u +%F): novità" \
+            --body-file results/notify.md

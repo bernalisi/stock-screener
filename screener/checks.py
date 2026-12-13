@@ -1,0 +1,90 @@
+"""Check di livello 1, presi da valuation-rules.md.
+
+Sono filtri meccanici per SCARTARE, non per comprare: chi passa va analizzato a mano
+(ponte GAAP → owner earnings, filtri di Munger, management, margine di sicurezza).
+Tutti gli importi in USD.
+"""
+from __future__ import annotations
+
+QUALITY_CHECKS = ["interest_coverage", "gross_margin", "roic", "shares_falling", "buybacks_gt_sbc"]
+
+
+def _g(f: dict, k: str) -> float:
+    v = f.get(k)
+    return 0.0 if v is None else float(v)
+
+
+def evaluate(f: dict, market_cap: float, t: dict) -> dict:
+    """Calcola metriche e check per una società. `f` = fondamentali SEC, `t` = soglie da config."""
+    tax = t["tax_rate"]
+    cash = _g(f, "cash") + _g(f, "st_investments")
+    if f.get("lt_debt_total") is not None:
+        lt = _g(f, "lt_debt_total")
+    else:
+        lt = _g(f, "lt_debt_noncurrent") + _g(f, "lt_debt_current")
+    debt = lt + _g(f, "st_debt")
+    net_debt = debt - cash
+    ev = market_cap + debt - cash
+
+    # Owner earnings (proxy della regola 2): cassa operativa − SBC − capex di mantenimento (= D&A).
+    oe = _g(f, "ocf") - _g(f, "sbc") - _g(f, "da")
+    # Regola 1 — contare la cassa una volta sola: la cassa netta entra nell'EV, quindi togliamo i suoi interessi attivi.
+    if net_debt < 0:
+        oe -= _g(f, "interest_income") * (1 - tax)
+    # Specchio per il debito: il debito entra nell'EV, quindi riaggiungiamo gli interessi passivi al netto delle tasse.
+    if debt > 0:
+        oe += _g(f, "interest_expense") * (1 - tax)
+
+    m: dict = {
+        "owner_earnings": oe,
+        "ev": ev,
+        "net_debt": net_debt,
+        "oe_yield": oe / ev if ev > 0 else None,
+        "net_debt_to_oe": (net_debt / oe) if oe > 0 else None,
+    }
+
+    rev, gp, op = f.get("revenue"), f.get("gross_profit"), f.get("op_income")
+    ie = _g(f, "interest_expense")
+    m["gross_margin"] = gp / rev if gp is not None and rev else None
+    m["interest_coverage"] = (op / ie) if (op is not None and ie > 0) else (float("inf") if op and op > 0 else None)
+    invested = _g(f, "equity") + debt - cash
+    m["roic"] = (op * (1 - tax) / invested) if (op is not None and invested > 0) else None
+    if f.get("shares") and f.get("shares_prev"):
+        m["share_change"] = f["shares"] / f["shares_prev"] - 1
+    else:
+        m["share_change"] = None
+    m["buybacks"] = _g(f, "buybacks")
+    m["sbc"] = _g(f, "sbc")
+
+    # --- Knockout ---
+    c: dict[str, bool | None] = {}
+    c["oe_yield"] = m["oe_yield"] is not None and m["oe_yield"] >= t["oe_yield_min"]
+    c["financial_strength"] = oe > 0 and (net_debt <= 0 or net_debt / oe < t["net_debt_to_oe_max"])
+    # --- Qualità e capital allocation ---
+    c["interest_coverage"] = None if m["interest_coverage"] is None else m["interest_coverage"] >= t["interest_coverage_min"]
+    c["gross_margin"] = None if m["gross_margin"] is None else m["gross_margin"] >= t["gross_margin_min"]
+    c["roic"] = None if m["roic"] is None else m["roic"] >= t["roic_min"]
+    c["shares_falling"] = None if m["share_change"] is None else m["share_change"] < 0
+    c["buybacks_gt_sbc"] = m["buybacks"] > m["sbc"] if m["sbc"] > 0 else (m["buybacks"] > 0 or None)
+
+    # --- Segnali (non bloccanti) ---
+    flags = []
+    ni, gains = f.get("net_income"), f.get("investment_gains")
+    if ni and gains and ni > 0 and gains / ni > t["investment_gains_flag"]:
+        flags.append(f"plusvalenze su partecipazioni {gains / ni:.0%} dell'utile")
+    da, capex = _g(f, "da"), _g(f, "capex")
+    if da > 0 and capex / da > t["capex_to_da_flag"]:
+        flags.append(f"capex {capex / da:.1f}x ammortamenti")
+    if m["sbc"] and _g(f, "ocf") > 0 and m["sbc"] / _g(f, "ocf") > 0.2:
+        flags.append(f"SBC {m['sbc'] / _g(f, 'ocf'):.0%} della cassa operativa")
+    missing = [k for k in ("ocf", "da", "op_income", "revenue") if f.get(k) is None]
+    if missing:
+        flags.append("dati mancanti: " + ", ".join(missing))
+
+    quality = sum(1 for k in QUALITY_CHECKS if c[k])
+    return {"metrics": m, "checks": c, "quality_score": quality, "flags": flags}
+
+
+def is_shortlisted(ev: dict, min_quality: int) -> bool:
+    c = ev["checks"]
+    return bool(c["oe_yield"] and c["financial_strength"] and ev["quality_score"] >= min_quality)
