@@ -1,0 +1,17 @@
+name: Debug tag XBRL
+on:
+  workflow_dispatch:
+    inputs:
+      tickers: {description: "Ticker separati da spazio", default: "T UAL CMCSA UPS THC"}
+permissions: {contents: read}
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install requests
+      - run: python tools/debug_facts.py ${{ inputs.tickers }}
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'Bernardo Lisi bernardo@tryendpoint.com' }}
