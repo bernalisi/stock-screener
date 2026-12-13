@@ -33,7 +33,7 @@ jobs:
       - name: Screening
         env:
           # Impostala in Settings → Secrets and variables → Actions → Variables (la SEC chiede nome + email)
-          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'stock-screener github.com/bernalisi/stock-screener' }}
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'Bernardo Lisi bernardo@tryendpoint.com' }}
         run: python -m screener.run
 
       - name: Salva i risultati
