@@ -38,5 +38,13 @@
   "country": "Ireland",
   "sector": "Technology",
   "industry": "IT"
+ },
+ "GOODP": {
+  "name": "Good Co Depositary Shares",
+  "price": 20,
+  "market_cap": 1500000000.0,
+  "country": "United States",
+  "sector": "Technology",
+  "industry": "Software"
  }
 }

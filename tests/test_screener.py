@@ -23,16 +23,23 @@ def test_owner_earnings_counts_cash_once():
 
 def test_debt_knockout_and_interest_addback():
     f = {"ocf": 2 * B, "sbc": 0.1 * B, "da": 0.8 * B, "interest_expense": 0.4 * B,
-         "lt_debt_noncurrent": 8 * B, "lt_debt_current": 1 * B, "cash": 1 * B}
+         "debt": 9 * B, "cash": 1 * B}
     ev = evaluate(f, 20 * B, TH)
     assert abs(ev["metrics"]["owner_earnings"] - (1.1 + 0.316) * B) < 1e6
     assert ev["checks"]["financial_strength"] is False
     assert not is_shortlisted(ev, 4)
 
 
-def test_lt_debt_total_not_double_counted():
-    f = {"ocf": 1 * B, "lt_debt_total": 5 * B, "lt_debt_current": 1 * B}
-    assert evaluate(f, 10 * B, TH)["metrics"]["ev"] == 15 * B
+def test_missing_debt_with_interest_fails():
+    f = {"ocf": 5 * B, "da": 1 * B, "interest_expense": 2 * B, "cash": 3 * B}
+    ev = evaluate(f, 30 * B, TH)
+    assert ev["checks"]["financial_strength"] is False
+    assert any("debito" in x for x in ev["flags"])
+
+
+def test_gross_margin_from_cost_of_revenue():
+    f = {"ocf": 1 * B, "revenue": 10 * B, "cost_of_revenue": 4 * B}
+    assert abs(evaluate(f, 10 * B, TH)["metrics"]["gross_margin"] - 0.6) < 1e-9
 
 
 def test_flags_investment_gains_and_capex():
@@ -59,6 +66,9 @@ def test_fetch_fundamentals_with_fake_client():
                 ("Depreciation", "CY2024"): {2: 5},
                 ("LongTermDebt", "CY2026Q2I"): {1: 30},
                 ("LongTermDebt", "CY2026Q3I"): {1: 40},
+                ("LongTermDebt", "CY2025Q4I"): {2: 50},
+                ("LongTermDebtAndCapitalLeaseObligations", "CY2026Q3I"): {2: 20},
+                ("DebtCurrent", "CY2026Q3I"): {2: 3},
                 ("WeightedAverageNumberOfDilutedSharesOutstanding", "CY2025"): {1: 9},
                 ("WeightedAverageNumberOfDilutedSharesOutstanding", "CY2024"): {1: 10, 2: 7},
                 ("WeightedAverageNumberOfDilutedSharesOutstanding", "CY2023"): {2: 8},
@@ -67,7 +77,8 @@ def test_fetch_fundamentals_with_fake_client():
 
     d = sec.fetch_fundamentals(Fake(), date(2026, 12, 13))
     assert d[1]["ocf"] == 100 and d[1]["fiscal_period"] == "CY2025" and d[1]["da"] == 10
-    assert d[1]["lt_debt_total"] == 40          # trimestre più recente
+    assert d[1]["debt"] == 40                   # trimestre più recente
+    assert d[2]["debt"] == 23                   # non corrente + corrente, più recenti del totale
     assert d[1]["shares"] == 9 and d[1]["shares_prev"] == 10
     assert d[2]["ocf"] == 50 and d[2]["da"] == 5  # società con solo l'anno precedente
     assert d[2]["shares"] == 7 and d[2]["shares_prev"] == 8

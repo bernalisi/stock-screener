@@ -18,11 +18,7 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     """Calcola metriche e check per una società. `f` = fondamentali SEC, `t` = soglie da config."""
     tax = t["tax_rate"]
     cash = _g(f, "cash") + _g(f, "st_investments")
-    if f.get("lt_debt_total") is not None:
-        lt = _g(f, "lt_debt_total")
-    else:
-        lt = _g(f, "lt_debt_noncurrent") + _g(f, "lt_debt_current")
-    debt = lt + _g(f, "st_debt")
+    debt = _g(f, "debt") + _g(f, "st_debt")
     net_debt = debt - cash
     ev = market_cap + debt - cash
 
@@ -44,6 +40,8 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     }
 
     rev, gp, op = f.get("revenue"), f.get("gross_profit"), f.get("op_income")
+    if gp is None and rev and f.get("cost_of_revenue") is not None:
+        gp = rev - f["cost_of_revenue"]
     ie = _g(f, "interest_expense")
     m["gross_margin"] = gp / rev if gp is not None and rev else None
     m["interest_coverage"] = (op / ie) if (op is not None and ie > 0) else (float("inf") if op and op > 0 else None)
@@ -60,6 +58,11 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     c: dict[str, bool | None] = {}
     c["oe_yield"] = m["oe_yield"] is not None and m["oe_yield"] >= t["oe_yield_min"]
     c["financial_strength"] = oe > 0 and (net_debt <= 0 or net_debt / oe < t["net_debt_to_oe_max"])
+    # Controllo di coerenza: interessi passivi alti ma debito (quasi) assente → debito probabilmente non trovato nei dati.
+    ie_ = _g(f, "interest_expense")
+    debt_suspect = ie_ > 0 and (debt <= 0 or ie_ / debt > 0.15)
+    if debt_suspect:
+        c["financial_strength"] = False
     # --- Qualità e capital allocation ---
     c["interest_coverage"] = None if m["interest_coverage"] is None else m["interest_coverage"] >= t["interest_coverage_min"]
     c["gross_margin"] = None if m["gross_margin"] is None else m["gross_margin"] >= t["gross_margin_min"]
@@ -77,6 +80,8 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
         flags.append(f"capex {capex / da:.1f}x ammortamenti")
     if m["sbc"] and _g(f, "ocf") > 0 and m["sbc"] / _g(f, "ocf") > 0.2:
         flags.append(f"SBC {m['sbc'] / _g(f, 'ocf'):.0%} della cassa operativa")
+    if debt_suspect:
+        flags.append("debito non trovato o sottostimato (interessi passivi incoerenti)")
     missing = [k for k in ("ocf", "da", "op_income", "revenue") if f.get(k) is None]
     if missing:
         flags.append("dati mancanti: " + ", ".join(missing))

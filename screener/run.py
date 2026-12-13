@@ -67,8 +67,22 @@ def main(argv=None) -> int:
     quotes, tickers, fund = load_data(args.offline)
     u, th = cfg["universe"], cfg["thresholds"]
 
-    rows, shortlist = [], []
+    # Solo azioni ordinarie: via obbligazioni quotate, preferred, depositary shares, warrant, unit, rights.
+    bad = ("depositary", "notes due", " notes", "preferred", "debenture", "warrant", " unit", " right", "zones", "%")
+    best: dict = {}   # una sola riga per società (CIK): la classe con capitalizzazione maggiore
     for ticker, q in quotes.items():
+        name = (q.get("name") or "").lower()
+        if any(b in name for b in bad):
+            continue
+        cik = tickers.get(ticker)
+        if cik is None:
+            continue
+        if cik not in best or (q.get("market_cap") or 0) > (quotes[best[cik]].get("market_cap") or 0):
+            best[cik] = ticker
+
+    rows, shortlist = [], []
+    for cik, ticker in best.items():
+        q = quotes[ticker]
         mc = q.get("market_cap")
         if not mc or mc < u["min_market_cap_usd"]:
             continue
@@ -76,8 +90,7 @@ def main(argv=None) -> int:
             continue
         if u.get("countries") and q.get("country") not in u["countries"]:
             continue
-        cik = tickers.get(ticker)
-        f = fund.get(cik) if cik else None
+        f = fund.get(cik)
         if not f or f.get("ocf") is None:
             continue
         ev = evaluate(f, mc, th)

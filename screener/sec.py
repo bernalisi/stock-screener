@@ -27,6 +27,7 @@ DURATION = {
     "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "SalesRevenueNet"],
     "gross_profit": ["GrossProfit"],
+    "cost_of_revenue": ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"],
     "op_income": ["OperatingIncomeLoss"],
     "net_income": ["NetIncomeLoss", "ProfitLoss"],
     "interest_expense": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"],
@@ -42,9 +43,13 @@ INSTANT = {
              "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
     "st_investments": ["ShortTermInvestments", "MarketableSecuritiesCurrent",
                        "AvailableForSaleSecuritiesDebtSecuritiesCurrent"],
-    "lt_debt_total": ["LongTermDebt"],            # include di norma la quota corrente
-    "lt_debt_noncurrent": ["LongTermDebtNoncurrent"],
-    "lt_debt_current": ["LongTermDebtCurrent"],
+    # Debito totale (quota corrente inclusa)
+    "debt_total": ["DebtAndCapitalLeaseObligations",
+                   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+                   "LongTermDebt", "DebtLongtermAndShorttermCombinedAmount"],
+    # In alternativa: quota non corrente + quota corrente
+    "debt_noncurrent": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"],
+    "debt_current": ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"],
     "st_debt": ["ShortTermBorrowings", "CommercialPaper"],
     "equity": ["StockholdersEquity",
                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
@@ -97,13 +102,18 @@ def instant_periods(today: date) -> list[str]:
     return out
 
 
-def _merge(client: SecClient, tags: list[str], unit: str, periods: list[str]) -> dict[int, float]:
-    """Per ogni CIK prende il primo tag e il periodo più recente con un valore."""
+def _merge(client: SecClient, tags: list[str], unit: str, periods: list[str],
+           age: dict[int, int] | None = None) -> dict[int, float]:
+    """Per ogni CIK prende il periodo più recente con un valore (e, a parità, il primo tag).
+    Se `age` è passato, vi annota l'indice del periodo usato (0 = più recente)."""
     result: dict[int, float] = {}
-    for period in periods:
+    for i, period in enumerate(periods):
         for tag in tags:
             for cik, d in client.frame(tag, unit, period).items():
-                result.setdefault(cik, float(d["val"]))
+                if cik not in result:
+                    result[cik] = float(d["val"])
+                    if age is not None:
+                        age[cik] = i
     return result
 
 
@@ -111,7 +121,7 @@ def fetch_fundamentals(client: SecClient, today: date | None = None) -> dict[int
     """{cik: {campo: valore in USD}} per tutte le società US GAAP."""
     today = today or date.today()
     ann = annual_periods(today)
-    inst = instant_periods(today)[:3]
+    inst = instant_periods(today)[:5]   # fino a ~15 mesi indietro: alcune voci si trovano solo nel 10-K
     data: dict[int, dict] = {}
 
     def put(field: str, values: dict[int, float]):
@@ -136,8 +146,21 @@ def fetch_fundamentals(client: SecClient, today: date | None = None) -> dict[int
             if cik in per_year[p]:
                 data[cik][field] = per_year[p][cik]
 
+    ages: dict[str, dict[int, int]] = {}
     for field, tags in INSTANT.items():
-        put(field, _merge(client, tags, "USD", inst))
+        ages[field] = {}
+        put(field, _merge(client, tags, "USD", inst, ages[field]))
+
+    # Debito: usa il totale, oppure non corrente + corrente se è più recente del totale.
+    for cik, f in data.items():
+        tot_age = ages["debt_total"].get(cik, 99)
+        nc_age = ages["debt_noncurrent"].get(cik, 99)
+        if nc_age < 99 and nc_age <= tot_age:
+            f["debt"] = f["debt_noncurrent"] + f.get("debt_current", 0.0)
+        elif tot_age < 99:
+            f["debt"] = f["debt_total"]
+        elif "debt_current" in f:
+            f["debt"] = f["debt_current"]
 
     # Azioni diluite medie: anno corrente vs precedente, per vedere se il numero di azioni scende.
     prev = f"CY{int(ann[0][2:]) - 1}"

@@ -13,10 +13,10 @@
   "interest_income": 200000000.0,
   "buybacks": 2000000000.0,
   "cash": 8000000000.0,
-  "lt_debt_total": 2000000000.0,
   "equity": 15000000000.0,
   "shares": 490000000.0,
-  "shares_prev": 500000000.0
+  "shares_prev": 500000000.0,
+  "debt": 2000000000.0
  },
  "2": {
   "fiscal_period": "CY2025",
@@ -31,11 +31,10 @@
   "interest_expense": 400000000.0,
   "buybacks": 0,
   "cash": 1000000000.0,
-  "lt_debt_noncurrent": 8000000000.0,
-  "lt_debt_current": 1000000000.0,
   "equity": 5000000000.0,
   "shares": 1000000000.0,
-  "shares_prev": 980000000.0
+  "shares_prev": 980000000.0,
+  "debt": 9000000000.0
  },
  "3": {
   "ocf": 10000000000.0,
