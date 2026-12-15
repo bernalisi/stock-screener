@@ -12,7 +12,9 @@
     "CTSH",
     "DBX",
     "EAT",
+    "EPAM",
     "EXPE",
+    "FIZZ",
     "GNTX",
     "HLIT",
     "IDT",
@@ -21,6 +23,7 @@
     "LOGI",
     "LQDT",
     "MLI",
+    "NSSC",
     "OLED",
     "PARR",
     "PEGA",
@@ -42,5 +45,5 @@
     "ZM"
   ],
   "alerts": [],
-  "updated": "2026-12-13"
+  "updated": "2026-12-15"
 }
