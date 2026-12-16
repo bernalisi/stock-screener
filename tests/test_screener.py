@@ -99,3 +99,78 @@ def test_run_offline(tmp_path):
     run.main(["--offline", str(FIX), "--out", str(tmp_path)])
     assert not (tmp_path / "notify.md").exists()
     assert json.loads((tmp_path / "state.json").read_text())["shortlist"] == ["GOOD"]
+
+
+# --- Universo, finanziarie captive, TTM ---
+
+def test_non_us_10k_filer_is_screened(tmp_path):
+    import shutil
+    d = tmp_path / "fx"
+    shutil.copytree(FIX, d)
+    q = json.loads((d / "quotes.json").read_text())
+    q["GOOD"]["country"] = "Ireland"          # es. Accenture: sede estera, bilanci US GAAP
+    (d / "quotes.json").write_text(json.dumps(q))
+    run.main(["--offline", str(d), "--out", str(tmp_path / "out")])
+    assert "GOOD" in (tmp_path / "out" / "shortlist.md").read_text()
+
+
+def test_captive_finance_debt_is_excluded():
+    f = {"ocf": 12 * B, "sbc": 0.3 * B, "da": 2.5 * B, "interest_expense": 1.5 * B,
+         "debt": 40 * B, "cash": 8 * B, "finance_receivables": 30 * B}
+    plain = evaluate(f, 250 * B, TH)
+    cap = evaluate({**f, "captive_finance": True}, 250 * B, TH)
+    assert plain["checks"]["financial_strength"] is False
+    assert cap["metrics"]["net_debt"] == 2 * B and cap["metrics"]["ev"] == 252 * B
+    assert cap["checks"]["financial_strength"] is True
+    assert any("captive" in x for x in cap["flags"])
+
+
+def test_captive_finance_without_receivables_is_flagged():
+    f = {"ocf": 12 * B, "da": 2.5 * B, "debt": 40 * B, "cash": 8 * B, "captive_finance": True}
+    ev = evaluate(f, 250 * B, TH)
+    assert ev["metrics"]["net_debt"] == 32 * B
+    assert any("crediti non trovati" in x for x in ev["flags"])
+
+
+def _fact(start, end, val, form="10-Q", filed="2026-11-01"):
+    return {"start": start, "end": end, "val": val, "form": form, "filed": filed}
+
+
+def test_ttm_value_calendar_and_fiscal_years():
+    from screener.ttm import ttm_value
+    facts = [_fact("2025-01-01", "2025-12-31", 100, "10-K", "2026-02-10"),
+             _fact("2025-01-01", "2025-09-30", 70, "10-Q", "2025-10-25"),
+             _fact("2026-01-01", "2026-09-30", 90, "10-Q", "2026-10-25"),
+             _fact("2025-01-01", "2025-09-30", 70, "10-Q", "2026-10-25")]   # ripetuto nel 10-Q nuovo
+    assert ttm_value(facts) == (120.0, "2026-09-30")
+    # esercizio al 31 agosto (es. Accenture): solo il 10-K più recente → TTM = annuale
+    fy = [_fact("2024-09-01", "2025-08-31", 9, "10-K"), _fact("2025-09-01", "2026-08-31", 11, "10-K", "2026-10-10")]
+    assert ttm_value(fy) == (11.0, "2026-08-31")
+    # manca lo YTD dell'anno prima → niente TTM
+    assert ttm_value(facts[:1] + facts[2:3]) is None
+
+
+def test_ttm_fields_falls_back_when_core_item_missing():
+    from screener.ttm import ttm_fields
+    q = lambda *v: {"units": {"USD": [_fact("2025-01-01", "2025-12-31", v[0], "10-K", "2026-02-10"),
+                                      _fact("2025-01-01", "2025-09-30", v[1], "10-Q", "2025-10-25"),
+                                      _fact("2026-01-01", "2026-09-30", v[2], "10-Q", "2026-10-25")]}}
+    us = {"NetCashProvidedByUsedInOperatingActivities": q(10, 7, 9),
+          "ShareBasedCompensation": q(2, 1.5, 1.8),
+          "DepreciationDepletionAndAmortization": q(3, 2, 2.4)}
+    t = ttm_fields(us, {"_annual_end": "2025-12-31", "sbc": 2, "da": 3})
+    assert t["ocf"] == 12 and abs(t["sbc"] - 2.3) < 1e-9 and t["fiscal_period"] == "TTM al 2026-09-30"
+    del us["ShareBasedCompensation"]["units"]["USD"][2]           # SBC non aggiornata
+    assert ttm_fields(us, {"_annual_end": "2025-12-31", "sbc": 2, "da": 3}) is None
+
+
+def test_run_offline_uses_ttm(tmp_path):
+    import shutil
+    d = tmp_path / "fx"
+    shutil.copytree(FIX, d)
+    f = json.loads((d / "fundamentals.json").read_text())["1"]
+    (d / "ttm.json").write_text(json.dumps({"1": {**{k: f[k] for k in ("ocf", "sbc", "da")}, "ocf": 7e9,
+                                                 "fiscal_period": "TTM al 2026-09-30"}}))
+    run.main(["--offline", str(d), "--out", str(tmp_path / "out")])
+    rows = (tmp_path / "out" / "latest.csv").read_text()
+    assert "TTM al 2026-09-30" in rows

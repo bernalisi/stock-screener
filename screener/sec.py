@@ -53,6 +53,14 @@ INSTANT = {
     "st_debt": ["ShortTermBorrowings", "CommercialPaper"],
     "equity": ["StockholdersEquity",
                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
+    # Crediti delle finanziarie captive (Caterpillar, Deere…): usati solo per le società in `captive_finance`.
+    "fin_rec_total": ["FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",
+                      "NotesAndLoansReceivableNetNoncurrentAndCurrent",
+                      "LoansAndLeasesReceivableNetReportedAmount"],
+    "fin_rec_noncurrent": ["FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLossNoncurrent",
+                           "NotesAndLoansReceivableNetNoncurrent", "LongTermNotesAndLoansReceivableNet"],
+    "fin_rec_current": ["FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLossCurrent",
+                        "NotesAndLoansReceivableNetCurrent"],
 }
 SHARES = ["WeightedAverageNumberOfDilutedSharesOutstanding"]
 
@@ -103,9 +111,9 @@ def instant_periods(today: date) -> list[str]:
 
 
 def _merge(client: SecClient, tags: list[str], unit: str, periods: list[str],
-           age: dict[int, int] | None = None) -> dict[int, float]:
+           age: dict[int, int] | None = None, ends: dict[int, str] | None = None) -> dict[int, float]:
     """Per ogni CIK prende il periodo più recente con un valore (e, a parità, il primo tag).
-    Se `age` è passato, vi annota l'indice del periodo usato (0 = più recente)."""
+    Se `age` è passato, vi annota l'indice del periodo usato (0 = più recente); `ends`, la data di fine."""
     result: dict[int, float] = {}
     for i, period in enumerate(periods):
         for tag in tags:
@@ -114,6 +122,8 @@ def _merge(client: SecClient, tags: list[str], unit: str, periods: list[str],
                     result[cik] = float(d["val"])
                     if age is not None:
                         age[cik] = i
+                    if ends is not None and d.get("end"):
+                        ends[cik] = d["end"]
     return result
 
 
@@ -129,7 +139,8 @@ def fetch_fundamentals(client: SecClient, today: date | None = None) -> dict[int
             data.setdefault(cik, {})[field] = v
 
     # Annuali: usiamo un solo anno coerente per società (il più recente in cui c'è il flusso di cassa operativo).
-    ocf_by_year = {p: _merge(client, DURATION["ocf"], "USD", [p]) for p in ann}
+    ocf_ends: dict[str, dict[int, str]] = {p: {} for p in ann}
+    ocf_by_year = {p: _merge(client, DURATION["ocf"], "USD", [p], ends=ocf_ends[p]) for p in ann}
     year_of: dict[int, str] = {}
     for p in ann:
         for cik in ocf_by_year[p]:
@@ -137,6 +148,8 @@ def fetch_fundamentals(client: SecClient, today: date | None = None) -> dict[int
     for cik, p in year_of.items():
         data.setdefault(cik, {})["ocf"] = ocf_by_year[p][cik]
         data[cik]["fiscal_period"] = p
+        if cik in ocf_ends[p]:
+            data[cik]["_annual_end"] = ocf_ends[p][cik]
 
     for field, tags in DURATION.items():
         if field == "ocf":
@@ -161,6 +174,9 @@ def fetch_fundamentals(client: SecClient, today: date | None = None) -> dict[int
             f["debt"] = f["debt_total"]
         elif "debt_current" in f:
             f["debt"] = f["debt_current"]
+        split = f.get("fin_rec_noncurrent", 0.0) + f.get("fin_rec_current", 0.0)
+        if split or "fin_rec_total" in f:
+            f["finance_receivables"] = max(split, f.get("fin_rec_total", 0.0))
 
     # Azioni diluite medie: anno corrente vs precedente, per vedere se il numero di azioni scende.
     prev = f"CY{int(ann[0][2:]) - 1}"

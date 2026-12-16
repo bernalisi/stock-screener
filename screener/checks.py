@@ -18,7 +18,18 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     """Calcola metriche e check per una società. `f` = fondamentali SEC, `t` = soglie da config."""
     tax = t["tax_rate"]
     cash = _g(f, "cash") + _g(f, "st_investments")
-    debt = _g(f, "debt") + _g(f, "st_debt")
+    gross_debt = _g(f, "debt") + _g(f, "st_debt")
+    debt = gross_debt
+    captive_note = None
+    # Finanziaria captive (es. Cat Financial): il suo debito è coperto dai crediti verso i clienti,
+    # quindi lo togliamo da debito netto ed EV (si guarda solo il business industriale).
+    if f.get("captive_finance"):
+        rec = _g(f, "finance_receivables")
+        if rec > 0 and gross_debt > 0:
+            debt = max(0.0, gross_debt - rec)
+            captive_note = f"finanziaria captive: tolti ${min(rec, gross_debt) / 1e9:,.1f} mld di debito coperto da crediti"
+        else:
+            captive_note = "finanziaria captive: crediti non trovati, debito lordo (controlla a mano)"
     net_debt = debt - cash
     ev = market_cap + debt - cash
 
@@ -28,8 +39,9 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     if net_debt < 0:
         oe -= _g(f, "interest_income") * (1 - tax)
     # Specchio per il debito: il debito entra nell'EV, quindi riaggiungiamo gli interessi passivi al netto delle tasse.
-    if debt > 0:
-        oe += _g(f, "interest_expense") * (1 - tax)
+    if debt > 0 and gross_debt > 0:
+        # Solo la quota di interessi del debito che resta nell'EV.
+        oe += _g(f, "interest_expense") * (debt / gross_debt) * (1 - tax)
 
     m: dict = {
         "owner_earnings": oe,
@@ -60,7 +72,7 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
     c["financial_strength"] = oe > 0 and (net_debt <= 0 or net_debt / oe < t["net_debt_to_oe_max"])
     # Controllo di coerenza: interessi passivi alti ma debito (quasi) assente → debito probabilmente non trovato nei dati.
     ie_ = _g(f, "interest_expense")
-    debt_suspect = ie_ > 0 and (debt <= 0 or ie_ / debt > 0.15)
+    debt_suspect = ie_ > 0 and (gross_debt <= 0 or ie_ / gross_debt > 0.15)
     if debt_suspect:
         c["financial_strength"] = False
     # --- Qualità e capital allocation ---
@@ -72,6 +84,8 @@ def evaluate(f: dict, market_cap: float, t: dict) -> dict:
 
     # --- Segnali (non bloccanti) ---
     flags = []
+    if captive_note:
+        flags.append(captive_note)
     ni, gains = f.get("net_income"), f.get("investment_gains")
     if ni and gains and ni > 0 and gains / ni > t["investment_gains_flag"]:
         flags.append(f"plusvalenze su partecipazioni {gains / ni:.0%} dell'utile")
