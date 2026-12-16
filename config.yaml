@@ -5,7 +5,9 @@ universe:
   exclude_sectors:                     # owner earnings ed equity bond test non valgono per banche/assicurazioni
     - Finance
     - Real Estate
-  countries: ["United States"]         # fase 1: emittenti USA (bilanci US GAAP su SEC EDGAR)
+  # Nessun filtro per paese: entra chi deposita bilanci US GAAP in USD su EDGAR (10-K), anche con sede
+  # all'estero (es. Accenture, Irlanda). Gli IFRS/20-F (ASML, Infosys) restano fuori: solo alert di prezzo.
+  countries: []
 
 thresholds:
   oe_yield_min: 0.05            # owner earnings / EV > 10-yr Treasury (~5%)
@@ -16,6 +18,16 @@ thresholds:
   tax_rate: 0.21                # per ROIC e per l'aggiustamento interessi
   investment_gains_flag: 0.05   # plusvalenze su partecipazioni > 5% dell'utile netto → segnalate
   capex_to_da_flag: 2.0         # capex > 2x ammortamenti → segnalato (capex AI: davvero "crescita"?)
+
+# Finanziarie captive: il loro debito è coperto da crediti verso i clienti, quindi non conta
+# nel debito netto/EV (si valuta solo il business industriale, come nelle analisi a mano).
+captive_finance: [CAT, DE, PCAR, CNH, AGCO, HOG, F, GM, OSK]
+
+# Ultimi 12 mesi (TTM) dai companyfacts SEC: una richiesta per società, solo per i candidati.
+ttm:
+  enabled: true
+  min_annual_oe_yield: 0.03     # chi ha già un OE yield annuale ≥ 3% (o è in watchlist)
+  max_companies: 500
 
 shortlist:
   # Entra in shortlist chi passa i due knockout (OE yield, solidità finanziaria)

@@ -10,7 +10,9 @@ Screening notturno di livello 1 sulle società quotate USA, con le regole del pr
 2. **Dati**
    - Bilanci: SEC EDGAR, API *frames* (gratuita, ~60 richieste per tutto il mercato USA). Ultimo anno solare completo per i flussi, ultimo trimestre per lo stato patrimoniale.
    - Prezzi e capitalizzazioni: screener pubblico di nasdaq.com.
-3. **Universo**: emittenti USA con capitalizzazione > $1 mld, esclusi Finance e Real Estate.
+3. **Universo**: chi deposita bilanci US GAAP in USD su EDGAR (anche con sede all'estero, es. Accenture), capitalizzazione > $1 mld, esclusi Finance e Real Estate.
+   - **TTM**: per i candidati (OE yield annuale ≥ 3% o in watchlist) i flussi sono ricalcolati sugli ultimi 12 mesi dai *companyfacts* SEC (ultimo 10-K + YTD corrente − YTD dell'anno prima).
+   - **Finanziarie captive** (`captive_finance` in `config.yaml`, es. Caterpillar, Deere): il debito coperto dai crediti verso i clienti non conta nel debito netto né nell'EV.
 4. **Check** (`screener/checks.py`)
    - Owner earnings = cassa operativa − SBC − D&A (capex di mantenimento), con la cassa contata una volta sola (via gli interessi attivi se c'è cassa netta) e gli interessi passivi riaggiunti al netto delle tasse se il debito entra nell'EV.
    - **Knockout**: OE yield sull'EV ≥ 5%; cassa netta o debito netto < 1x OE.
@@ -28,7 +30,7 @@ Screening notturno di livello 1 sulle società quotate USA, con le regole del pr
 ## Limiti noti (fase 1)
 
 - Solo emittenti US GAAP: le società estere che depositano il 20-F in IFRS (ASML, Infosys…) non vengono valutate, ma gli alert di prezzo funzionano.
-- Dati annuali dell'ultimo anno solare completo, non TTM.
+- TTM solo per i candidati; gli altri restano sull'ultimo anno solare completo.
 - I tag XBRL variano da società a società: SBC, debito e D&A possono essere mancanti o classificati male. Per questo è solo un primo filtro.
 
 ## Prossimi passi
