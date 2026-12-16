@@ -14,7 +14,6 @@
     "EAT",
     "EPAM",
     "EXPE",
-    "FIZZ",
     "GNTX",
     "HLIT",
     "IDT",
@@ -38,12 +37,10 @@
     "TTD",
     "UTHR",
     "WFRD",
-    "XPEL",
-    "YELP",
     "YETI",
     "YUMC",
     "ZM"
   ],
   "alerts": [],
-  "updated": "2026-12-15"
+  "updated": "2026-12-16"
 }
