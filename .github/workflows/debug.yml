@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - run: pip install requests
+      - run: python -m tools.probe_prices
       - run: python tools/debug_facts.py ${{ inputs.tickers }}
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT || 'Bernardo Lisi bernardo@tryendpoint.com' }}
